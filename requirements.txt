@@ -1,0 +1,6 @@
+langchain
+haystack
+faiss-cpu
+openai
+requests
+flask

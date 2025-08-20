@@ -1,0 +1,62 @@
+
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <title>知识库智能查询</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body { background: #f8fafc; }
+    .container { max-width: 700px; margin-top: 60px; background: #fff; border-radius: 12px; box-shadow: 0 2px 16px #e0e7ef; padding: 2em; }
+    .result { border-bottom: 1px solid #eee; margin-bottom: 1em; padding-bottom: 1em; }
+    .answer { color: #007bff; font-weight: bold; font-size: 1.2em; }
+    .form-label { font-weight: 500; }
+    .search-btn { margin-right: 1em; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2 class="mb-4 text-center">知识库智能查询</h2>
+    <div class="mb-3">
+      <label for="query" class="form-label">关键词检索</label>
+      <div class="input-group mb-2">
+        <input id="query" type="text" class="form-control" placeholder="输入关键词...">
+        <button class="btn btn-primary search-btn" onclick="search()">搜索</button>
+      </div>
+    </div>
+    <div class="mb-3">
+      <label for="question" class="form-label">智能问答</label>
+      <div class="input-group mb-2">
+        <input id="question" type="text" class="form-control" placeholder="输入你的问题...">
+        <button class="btn btn-success" onclick="qa()">问答</button>
+      </div>
+    </div>
+    <div id="results"></div>
+  </div>
+  <script>
+    function search() {
+      const q = document.getElementById('query').value;
+      fetch('/api/search?query=' + encodeURIComponent(q))
+        .then(r => r.json())
+        .then(data => {
+          let html = '<h4 class="mt-4">搜索结果</h4>';
+          if (data.results.length === 0) html += '<div class="alert alert-warning">未找到相关条目。</div>';
+          data.results.forEach(item => {
+            html += `<div class='result'><b>${item.title}</b><br><span class='text-muted'>${item.category || ''}</span><br><span style='color:#888'>${item.path || item.url || ''}</span><br>${item.content.substring(0,200)}...</div>`;
+          });
+          document.getElementById('results').innerHTML = html;
+        });
+    }
+    function qa() {
+      const q = document.getElementById('question').value;
+      fetch('/api/qa?question=' + encodeURIComponent(q))
+        .then(r => r.json())
+        .then(data => {
+          document.getElementById('results').innerHTML = `<h4 class="mt-4">问答结果</h4><div class='answer'>${data.answer}</div>`;
+        });
+    }
+  </script>
+</body>
+</html>
+...existing code...
